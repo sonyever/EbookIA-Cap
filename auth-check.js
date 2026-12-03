@@ -1,114 +1,44 @@
-// Script de verificação de autenticação para todas as páginas protegidas
-(function() {
+// Botão de saída e verificação de sessão nas páginas do ebook.
+// A proteção de verdade é feita no servidor (Edge Function); este script é só a interface.
+(function () {
     'use strict';
 
-    // Verificar se o Netlify Identity está disponível
-    if (typeof netlifyIdentity === 'undefined') {
-        console.error('Netlify Identity não está carregado');
-        return;
-    }
- 
-    // Aguarda o Netlify Identity inicializar antes de verificar autenticação
-    // O evento 'init' dispara após a inicialização completa, incluindo restauração da sessão
-    netlifyIdentity.on('init', function(user) {
+    function montarBotao(nome) {
+        if (document.getElementById('user-info-container')) return;
 
-        if (!user) {
-            console.log("Usuário não autenticado, redirecionando para login...");
-            window.location.href = '/login.html';
-        } else {
-            console.log('Usuário autenticado:', user.email);
-            addLogoutButton(user);
-        }
-    });
+        var container = document.createElement('div');
+        container.id = 'user-info-container';
+        container.style.cssText = 'position:fixed;top:20px;right:20px;background:rgba(10,10,26,.95);backdrop-filter:blur(10px);padding:1rem 1.5rem;border-radius:10px;border:1px solid rgba(0,247,255,.3);box-shadow:0 4px 15px rgba(0,247,255,.2);z-index:1000;display:flex;align-items:center;gap:1rem;';
 
-    // Listener para logout
-        window.location.href = '/login.html';
-    });
-    // Função para adicionar botão de logout
-    function addLogoutButton(user) {
-        // Verificar se já existe um botão de logout
-        if (document.getElementById('user-info-container')) {
-            return;
-        }
+        var info = document.createElement('div');
+        info.style.cssText = 'color:#f0f8ff;font-size:.9rem;';
+        info.innerHTML = '<div style="opacity:.7;font-size:.8rem;">Acesso liberado para:</div><div style="font-weight:600;color:#00f7ff;">' + nome + '</div>';
 
-        // Criar container de informações do usuário
-        const userInfoContainer = document.createElement('div');
-        userInfoContainer.id = 'user-info-container';
-        userInfoContainer.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: rgba(10, 10, 26, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 1rem 1.5rem;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 247, 255, 0.3);
-            box-shadow: 0 4px 15px rgba(0, 247, 255, 0.2);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        `;
-
-        // Informações do usuário
-        const userInfo = document.createElement('div');
-        userInfo.style.cssText = `
-            color: #f0f8ff;
-            font-size: 0.9rem;
-        `;
-        userInfo.innerHTML = `
-            <div style="opacity: 0.7; font-size: 0.8rem;">Logado como:</div>
-            <div style="font-weight: 600; color: #00f7ff;">${user.email}</div>
-        `;
-
-        // Botão de logout
-        const logoutBtn = document.createElement('button');
-        logoutBtn.textContent = 'Sair';
-        logoutBtn.style.cssText = `
-            background: linear-gradient(135deg, #00f7ff, #ff00c8);
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
-            color: #0a0a1a;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 0.9rem;
-        `;
-
-        logoutBtn.addEventListener('mouseenter', function() {
-            this.style.transform = 'translateY(-2px)';
-            this.style.boxShadow = '0 4px 10px rgba(0, 247, 255, 0.4)';
+        var sair = document.createElement('button');
+        sair.textContent = 'Sair';
+        sair.style.cssText = 'background:linear-gradient(135deg,#00f7ff,#ff00c8);border:none;padding:.5rem 1rem;border-radius:5px;color:#0a0a1a;font-weight:bold;cursor:pointer;transition:all .3s ease;font-size:.9rem;';
+        sair.addEventListener('mouseenter', function () { this.style.transform = 'translateY(-2px)'; this.style.boxShadow = '0 4px 10px rgba(0,247,255,.4)'; });
+        sair.addEventListener('mouseleave', function () { this.style.transform = 'translateY(0)'; this.style.boxShadow = 'none'; });
+        sair.addEventListener('click', function () {
+            if (confirm('Deseja realmente sair?')) window.location.href = '/api/logout';
         });
 
-        logoutBtn.addEventListener('mouseleave', function() {
-            this.style.transform = 'translateY(0)';
-            this.style.boxShadow = 'none';
-        });
+        container.appendChild(info);
+        container.appendChild(sair);
+        document.body.appendChild(container);
 
-        logoutBtn.addEventListener('click', function() {
-            if (confirm('Deseja realmente sair?')) {
-                netlifyIdentity.logout();
-            }
-        });
-
-        userInfoContainer.appendChild(userInfo);
-        userInfoContainer.appendChild(logoutBtn);
-        document.body.appendChild(userInfoContainer);
-
-        // Responsividade para mobile
         if (window.innerWidth <= 768) {
-            userInfoContainer.style.cssText += `
-                top: 10px;
-                right: 10px;
-                left: 10px;
-                padding: 0.8rem 1rem;
-                flex-direction: column;
-                gap: 0.5rem;
-            `;
-            userInfo.style.textAlign = 'center';
-            logoutBtn.style.width = '100%';
+            container.style.cssText += 'top:10px;right:10px;left:10px;padding:.8rem 1rem;flex-direction:column;gap:.5rem;';
+            info.style.textAlign = 'center';
+            sair.style.width = '100%';
         }
     }
-})();
 
+    fetch('/api/me', { headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (dados) {
+            if (dados && dados.autenticado) montarBotao(dados.nome);
+            else window.location.href = '/login.html';
+        })
+        .catch(function () {});
+})();

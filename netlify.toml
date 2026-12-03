@@ -1,0 +1,7 @@
+# Configuração do site do ebook no Netlify
+# - O site é 100% estático: a pasta raiz do repositório é o que vai ao ar.
+# - A proteção de acesso fica na Edge Function em netlify/edge-functions/portao.ts
+
+[build]
+  publish = "."
+  edge_functions = "netlify/edge-functions"

@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | O Futuro da IA e dos Prompts</title>
-    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
     <style>
         :root {
             --primary: #00f7ff;
@@ -300,76 +299,60 @@
             <p class="subtitle">O Futuro da IA e dos Prompts</p>
         </div>
 
-        <div class="login-content">
+                <div class="login-content">
             <div class="info-message">
-                Para acessar o conteúdo completo do ebook, você precisa fazer login ou criar uma conta.
+                Digite o código de acesso que você recebeu por e-mail após a compra para liberar o ebook completo.
             </div>
 
-            <button class="login-button" id="loginBtn">
-                Fazer Login
-            </button>
-
-            <div class="divider">
-                <span>ou</span>
+            <div class="mensagem-erro" id="mensagemErro">
+                Código não reconhecido. Confira se digitou exatamente como recebeu.
             </div>
 
-            <button class="signup-button" id="signupBtn">
-                Criar Conta
-            </button>
+            <form method="POST" action="/api/login" id="formAcesso">
+                <label class="label-codigo" for="codigo">Código de acesso</label>
+                <input
+                    class="campo-codigo"
+                    id="codigo"
+                    name="codigo"
+                    type="text"
+                    placeholder="IA-XXXX-XXXX"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    required
+                >
+                <input type="hidden" name="next" id="campoNext" value="/index.html">
+                <button type="submit" class="login-button">Entrar no ebook</button>
+            </form>
 
-            <div class="loading" id="loading">
-                Carregando...
-            </div>
-
-            <div class="back-link">
-                <a href="index.html">← Voltar para página inicial</a>
+            <div class="info-message pequeno">
+                Perdeu o código? Ele está no e-mail de confirmação da sua compra.
             </div>
         </div>
     </div>
 
+    <style>
+        .label-codigo { display:block; text-align:left; font-size:.8rem; letter-spacing:.09em; text-transform:uppercase; color:rgba(240,248,255,.6); margin-bottom:.5rem; }
+        .campo-codigo { width:100%; padding:.95rem 1rem; border-radius:10px; border:1px solid rgba(0,247,255,.35); background:rgba(5,5,16,.75); color:var(--light); font-size:1.05rem; letter-spacing:.12em; text-transform:uppercase; outline:none; transition:border-color .2s, box-shadow .2s; }
+        .campo-codigo:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,247,255,.15); }
+        .mensagem-erro { display:none; margin-bottom:1rem; padding:.85rem 1rem; border-radius:10px; border:1px solid rgba(255,80,120,.45); background:rgba(255,0,80,.12); color:#ffb3c7; font-size:.9rem; text-align:left; }
+        .mensagem-erro.ativa { display:block; }
+        .info-message.pequeno { font-size:.82rem; opacity:.75; margin-top:1.25rem; }
+        .login-button { margin-top:1.25rem; width:100%; }
+    </style>
+
     <script>
-        // Inicializar Netlify Identity
-        const netlifyIdentity = window.netlifyIdentity;
-
-                // Verificar se o usuário já está logado
-        netlifyIdentity.on('init', user => {
-
-            if (user) {
-                // Se já estiver logado, redirecionar para index
-                window.location.href = 'index.html';
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var next = params.get('next');
+            if (next && next.charAt(0) === '/' && next.charAt(1) !== '/') {
+                document.getElementById('campoNext').value = next;
             }
-        });
-
-        // Botão de login
-        document.getElementById('loginBtn').addEventListener('click', () => {
-            netlifyIdentity.open('login');
-        });
-
-        // Botão de cadastro
-        document.getElementById('signupBtn').addEventListener('click', () => {
-            netlifyIdentity.open('signup');
-        });
-
-        // Listener para quando o usuário faz login
-        netlifyIdentity.on('login', user => {
-            console.log('Login realizado:', user);
-            document.getElementById('loading').classList.add('active');
-            // Redirecionar para a página inicial após login
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 1000);
-        });
-
-        // Listener para quando o usuário faz logout
-        netlifyIdentity.on('logout', () => {
-            console.log('Logout realizado');
-            window.location.href = 'login.html';
-        });
-
-        // Fechar o modal automaticamente após login/signup
-        netlifyIdentity.on('close', () => {
-            console.log('Modal fechado');
-        });
+            if (params.get('erro') === '1') {
+                document.getElementById('mensagemErro').classList.add('ativa');
+                document.getElementById('codigo').focus();
+            }
+        })();
     </script>
 </body>
 </html>
