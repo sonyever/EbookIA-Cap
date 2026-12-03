@@ -85,7 +85,7 @@ function lerCookie(request: Request, nome: string): string | null {
 }
 
 function normalizar(texto: string): string {
-  return texto.trim().toUpperCase().replace(/[\s-]/g, "");
+  return texto.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
 function carregarCodigos(): Record<string, string> {
