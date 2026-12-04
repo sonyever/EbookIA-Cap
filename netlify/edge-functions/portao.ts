@@ -222,6 +222,7 @@ export const config: Config = {
     "/favicon.ico",
     "/api/login",
     "/webhooks/*",
+    "/api/admin/*",
     "/.netlify/*",
   ],
 };

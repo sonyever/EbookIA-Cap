@@ -124,8 +124,14 @@ export default async (request, context) => {
     if (chave) {
       try {
         const { getStore } = await import("@netlify/blobs");
-        const loja = getStore(LOJA, { consistency: "strong" });
-        const registro = await loja.get(chave, { type: "json" });
+        // O webhook grava com consistência forte; os acessos manuais (via API
+        // REST) caem na camada padrão. Por isso tentamos as duas.
+        let registro = await getStore(LOJA, { consistency: "strong" }).get(chave, {
+          type: "json",
+        });
+        if (!registro) {
+          registro = await getStore(LOJA).get(chave, { type: "json" });
+        }
         if (registro && registro.status !== "reembolsado") {
           nome = registro.nome || "Comprador";
           origem = "compra";
