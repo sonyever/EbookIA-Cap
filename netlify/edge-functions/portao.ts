@@ -5,10 +5,11 @@ import type { Config, Context } from "@netlify/edge-functions";
  *
  * - Toda página é protegida por padrão; só login.html, os endpoints /api/* e
  *   os arquivos estáticos (css, js, imagens, fontes) passam livremente.
- * - O login é feito por código de comprador, conferido no servidor (Edge),
- *   e a sessão fica num cookie HttpOnly assinado com HMAC-SHA256.
- * - Os códigos ficam na variável de ambiente ACCESS_CODES, no formato
- *   {"CODIGO-DO-COMPRADOR": "Nome do comprador", ...}
+ * - O login é feito pela Function login.mjs (CPF ou e-mail da compra, mais
+ *   os códigos fixos de ACCESS_CODES) e a sessão fica num cookie HttpOnly
+ *   assinado com HMAC-SHA256, conferido aqui.
+ * - As compras entram pelo webhook da Kiwify (Function kiwify.mjs), que
+ *   grava o comprador no Netlify Blobs.
  */
 
 const NOME_COOKIE = "ebook_acesso";
@@ -161,35 +162,6 @@ export default async function portao(
     });
   }
 
-  // ---- Login por código ----
-  if (caminho === "/api/login" && request.method === "POST") {
-    let codigo = "";
-    let next = url.searchParams.get("next");
-
-    const tipo = request.headers.get("content-type") ?? "";
-    if (tipo.includes("application/json")) {
-      const dados = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-      codigo = String(dados.codigo ?? "");
-      next = typeof dados.next === "string" ? dados.next : next;
-    } else {
-      const form = await request.formData();
-      codigo = String(form.get("codigo") ?? "");
-      const nextForm = form.get("next");
-      if (typeof nextForm === "string" && nextForm) next = nextForm;
-    }
-
-    const nome = await identificarComprador(codigo);
-    if (!nome) {
-      const falha = new URL("/login.html", url.origin);
-      falha.searchParams.set("erro", "1");
-      if (next) falha.searchParams.set("next", destinoSeguro(next));
-      return redirecionar(falha.pathname + falha.search, {}, 303);
-    }
-
-    const token = await criarToken(nome, segredo);
-    return redirecionar(destinoSeguro(next), { "Set-Cookie": cookieDeSessao(token) }, 303);
-  }
-
   // ---- Logout ----
   if (caminho === "/api/logout") {
     return redirecionar(
@@ -248,6 +220,8 @@ export const config: Config = {
     "/*.woff2",
     "/*.ttf",
     "/favicon.ico",
+    "/api/login",
+    "/webhooks/*",
     "/.netlify/*",
   ],
 };

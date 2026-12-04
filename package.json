@@ -1,0 +1,8 @@
+{
+  "name": "ebook-fundamentos-ia",
+  "private": true,
+  "description": "Area do comprador do ebook Dominando a IA com Prompts Eficazes",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

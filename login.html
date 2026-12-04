@@ -301,23 +301,23 @@
 
                 <div class="login-content">
             <div class="info-message">
-                Digite o código de acesso que você recebeu por e-mail após a compra para liberar o ebook completo.
+                Digite o <strong>CPF</strong> ou o <strong>e-mail</strong> que você usou na compra. O acesso é liberado automaticamente assim que o pagamento é aprovado.
             </div>
 
             <div class="mensagem-erro" id="mensagemErro">
-                Código não reconhecido. Confira se digitou exatamente como recebeu.
+                Não encontramos nenhuma compra com esse CPF ou e-mail. Confira os dados usados no pagamento — se você acabou de comprar, aguarde alguns minutos e tente de novo.
             </div>
 
             <form method="POST" action="/api/login" id="formAcesso">
-                <label class="label-codigo" for="codigo">Código de acesso</label>
+                <label class="label-codigo" for="codigo">CPF ou e-mail da compra</label>
                 <input
                     class="campo-codigo"
                     id="codigo"
                     name="codigo"
                     type="text"
-                    placeholder="IA-XXXX-XXXX"
+                    placeholder="000.000.000-00 ou seu@email.com"
                     autocomplete="off"
-                    autocapitalize="characters"
+                    autocapitalize="off" inputmode="email"
                     spellcheck="false"
                     required
                 >
@@ -326,14 +326,14 @@
             </form>
 
             <div class="info-message pequeno">
-                Perdeu o código? Ele está no e-mail de confirmação da sua compra.
+                Comprou com outro e-mail ou CPF? Escreva para a gente que resolvemos na hora.
             </div>
         </div>
     </div>
 
     <style>
         .label-codigo { display:block; text-align:left; font-size:.8rem; letter-spacing:.09em; text-transform:uppercase; color:rgba(240,248,255,.6); margin-bottom:.5rem; }
-        .campo-codigo { width:100%; padding:.95rem 1rem; border-radius:10px; border:1px solid rgba(0,247,255,.35); background:rgba(5,5,16,.75); color:var(--light); font-size:1.05rem; letter-spacing:.12em; text-transform:uppercase; outline:none; transition:border-color .2s, box-shadow .2s; }
+        .campo-codigo { width:100%; padding:.95rem 1rem; border-radius:10px; border:1px solid rgba(0,247,255,.35); background:rgba(5,5,16,.75); color:var(--light); font-size:1.05rem; letter-spacing:.04em; outline:none; transition:border-color .2s, box-shadow .2s; }
         .campo-codigo:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,247,255,.15); }
         .mensagem-erro { display:none; margin-bottom:1rem; padding:.85rem 1rem; border-radius:10px; border:1px solid rgba(255,80,120,.45); background:rgba(255,0,80,.12); color:#ffb3c7; font-size:.9rem; text-align:left; }
         .mensagem-erro.ativa { display:block; }
